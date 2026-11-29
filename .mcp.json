@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lev-boots-knowledge": {
+      "command": "npx",
+      "args": ["tsx", "server/mcp/server.ts"]
+    }
+  }
+}

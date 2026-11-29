@@ -17,6 +17,11 @@ const MAX_MAX_CHARS = 200000;
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
+// NaN and +/-Infinity are treated as absent. NaN in particular would slip
+// through clamp() unchanged and silently disable the relevance floor.
+const finiteOr = (value: number | undefined, fallback: number): number =>
+  value !== undefined && Number.isFinite(value) ? value : fallback;
+
 // The MCP schemas validate shape and type only, so the bounds live here and
 // nowhere else. Handlers call these themselves rather than trusting callers.
 export const normalizeSearchArgs = (args: {
@@ -30,8 +35,8 @@ export const normalizeSearchArgs = (args: {
 
   return {
     query,
-    limit: clamp(Math.floor(args.limit ?? TOP_K), 1, MAX_LIMIT),
-    minSimilarity: clamp(args.min_similarity ?? MIN_SIMILARITY, 0, 1),
+    limit: clamp(Math.floor(finiteOr(args.limit, TOP_K)), 1, MAX_LIMIT),
+    minSimilarity: clamp(finiteOr(args.min_similarity, MIN_SIMILARITY), 0, 1),
   };
 };
 
@@ -41,8 +46,8 @@ export const normalizeReadArgs = (args: {
   offset?: number;
 }): { sourceId: string; maxChars: number; offset: number } => ({
   sourceId: args.source_id,
-  maxChars: clamp(args.max_chars ?? DEFAULT_MAX_CHARS, 1, MAX_MAX_CHARS),
-  offset: Math.max(0, args.offset ?? 0),
+  maxChars: clamp(finiteOr(args.max_chars, DEFAULT_MAX_CHARS), 1, MAX_MAX_CHARS),
+  offset: Math.max(0, Math.floor(finiteOr(args.offset, 0))),
 });
 
 export const ragSearch = async (args: {

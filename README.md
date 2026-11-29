@@ -172,3 +172,21 @@ Ultimately, you need to implement the two functions below
 
 **Not hallucinating**
 <img width="988" height="418" alt="image" src="https://github.com/user-attachments/assets/939fc8d5-6cc4-402d-9b17-d050afc4876d" />
+
+# MCP knowledge server
+
+The knowledge base can also be queried from an MCP client such as Claude Code,
+instead of the web UI. The server speaks MCP over stdio and exposes three tools:
+
+- `rag_search` - semantic search; returns scored chunks (not a generated answer),
+  or zero chunks with a note when nothing clears the similarity threshold.
+- `read_source` - returns a whole document by `source_id`, paged with
+  `max_chars` / `offset`. This is a reconstruction stitched from the stored
+  chunks, not the original file.
+- `list_knowledge_sources` - the catalogue of ingested sources with chunk counts.
+
+Run it by hand with `npm run mcp -w server`. `.mcp.json` registers it for Claude
+Code in this repo; restart the client to pick up a new server. `rag_search` needs
+`GEMINI_API_KEY` (to embed the query); the other two tools are pure SQL. Both
+`GEMINI_API_KEY` and `DATABASE_URL` are read from `server/.env`, whatever the
+launch directory.
