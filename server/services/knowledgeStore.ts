@@ -81,3 +81,60 @@ export const saveChunks = async (rows: ChunkRow[]): Promise<number> => {
 
   return rows.length;
 };
+
+export interface SourceSummary {
+  source: string;
+  source_id: string;
+  chunk_count: number;
+  char_count: number;
+  fully_embedded: boolean;
+}
+
+/**
+ * One row per ingested document. Serves "what's in the knowledge base?"
+ * questions, which chunk-level vector search answers badly. Aggregates are
+ * cast to text because pg returns bigint as a string; Number() restores them.
+ */
+export const listSources = async (
+  filter?: string
+): Promise<SourceSummary[]> => {
+  const rows = await sequelize.query<{
+    source: string;
+    source_id: string;
+    chunk_count: string;
+    char_count: string;
+    fully_embedded: boolean;
+  }>(
+    `SELECT source,
+            source_id,
+            COUNT(*)::text AS chunk_count,
+            SUM(LENGTH(chunk_content))::text AS char_count,
+            BOOL_AND(${EMBEDDING_COLUMN} IS NOT NULL) AS fully_embedded
+       FROM knowledge_base
+      ${filter === undefined ? '' : 'WHERE source = :filter'}
+      GROUP BY source, source_id
+      ORDER BY source, source_id`,
+    { type: QueryTypes.SELECT, replacements: { filter: filter ?? null } }
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    chunk_count: Number(row.chunk_count),
+    char_count: Number(row.char_count),
+  }));
+};
+
+/**
+ * Every chunk of one document in reading order, so a caller can reassemble
+ * the whole text rather than the few chunks a similarity search would return.
+ */
+export const getSourceChunks = async (
+  sourceId: string
+): Promise<{ source: string; chunk_content: string }[]> =>
+  sequelize.query<{ source: string; chunk_content: string }>(
+    `SELECT source, chunk_content
+       FROM knowledge_base
+      WHERE source_id = :sourceId
+      ORDER BY chunk_index ASC`,
+    { type: QueryTypes.SELECT, replacements: { sourceId } }
+  );
