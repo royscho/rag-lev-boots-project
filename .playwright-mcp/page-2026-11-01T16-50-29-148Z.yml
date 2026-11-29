@@ -1,0 +1,7 @@
+- generic [ref=e3]:
+  - heading "LevBoots Brain" [level=2] [ref=e4]
+  - generic [ref=e5]:
+    - generic [ref=e7]:
+      - textbox "Ask anything about LevBoots" [active] [ref=e8]
+      - img [ref=e10] [cursor=pointer]
+    - paragraph [ref=e13]: "Suggestions: How do levboots work? • What are some safety features? • How much is the custom bootskin market worth?"

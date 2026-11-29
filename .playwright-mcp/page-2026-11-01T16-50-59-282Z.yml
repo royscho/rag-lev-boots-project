@@ -1,0 +1,10 @@
+- generic [ref=e3]:
+  - heading "LevBoots Brain" [level=2] [ref=e4]
+  - generic [ref=e5]:
+    - generic [ref=e7]:
+      - textbox "Ask anything about LevBoots" [active] [ref=e8]: What are the main safety concerns with lev-boots?
+      - img [ref=e10] [cursor=pointer]
+    - paragraph [ref=e13]: "Suggestions: How do levboots work? • What are some safety features? • How much is the custom bootskin market worth?"
+  - generic [ref=e14]:
+    - heading "Answer" [level=4] [ref=e15]
+    - paragraph [ref=e17]: The main safety concerns associated with Lev-Boots include physiological stressors such as inner ear adaptation, spatial disorientation, vertigo, and oxygen saturation risks like environmental hypoxia from pushing past safe altitude limits. Additionally, users face musculoskeletal strain and fatigue-related balance failures—often referred to as static slacklining—which can lead to ankle sprains, knee strains, and core muscle injuries. Technical and mechanical concerns also involve component reliability, such as overheating risks in the MTVS boosters and the potential for long-term localized spacetime warping from continuous LGR field usage.
